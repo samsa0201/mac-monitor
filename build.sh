@@ -1,6 +1,7 @@
 #!/bin/zsh
 # ./build.sh        tạo build/Dọn Mac.app
 # ./build.sh install  build rồi thay bản trong /Applications
+# ./build.sh dmg  build rồi đóng gói build/Don-Mac-<phiên bản>.dmg
 # ./build.sh test   chạy kiểm thử trong thư mục tạm
 set -e
 cd "${0:A:h}"
@@ -38,4 +39,13 @@ if [[ "$1" == install ]]; then
   ditto "$APP" "$DEST"
   open -g "$DEST"   # không giành màn hình
   echo "Đã cài: $DEST"
+fi
+if [[ "$1" == dmg ]]; then
+  VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist")
+  STAGE=$(mktemp -d)
+  ditto "$APP" "$STAGE/Dọn Mac.app"
+  ln -s /Applications "$STAGE/Applications"
+  hdiutil create -quiet -ov -volname "Dọn Mac" -srcfolder "$STAGE" -format UDZO "build/Don-Mac-$VERSION.dmg"
+  rm -rf "$STAGE"
+  echo "Xong: $PWD/build/Don-Mac-$VERSION.dmg"
 fi
